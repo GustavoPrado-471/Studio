@@ -1,10 +1,5 @@
 <!--
   Landing inspirada en Legorreta — HTML + Tailwind (blanco y beige)
-  - Estructura y look & feel similares, SIN copiar textos/imagenes/logos del sitio original.
-  - Hero a pantalla completa con slideshow suave.
-  - Navegación minimal en mayúsculas, menú fullscreen en mobile.
-  - Secciones: Proyectos, Estudio, Actualidad (Noticias/Prensa), Contacto.
-  👉 Coloca tus imágenes: hero-1.jpg, hero-2.jpg, hero-3.jpg, hero-4.jpg y thumbs p1.jpg…p9.jpg
 -->
 <!DOCTYPE html>
 <html lang="es">
@@ -234,10 +229,10 @@
               <div class="mt-8 grid gap-3 text-sm">
                 <div
                   class="tracking-[.12em] uppercase text-neutral-500">Teléfono</div>
-                <div>+52 (55) 0000 0000</div>
+                <div>+52 (55) 2690 4205</div>
                 <div
                   class="tracking-[.12em] uppercase text-neutral-500 mt-5">Email</div>
-                <div>hola@studioarq.mx</div>
+                <div>noirbyte001@gmail.com</div>
               </div>
             </div>
             <form id="quoteForm" class="grid gap-6">
@@ -339,8 +334,13 @@
       next.classList.remove('opacity-0'); next.classList.add('opacity-100');
     }, 4500);
 
+
     const quoteForm = document.getElementById("quoteForm");
-    // Envío real del formulario
+    const submitBtn = quoteForm.querySelector("button[type='submit']");
+
+    // Guardamos el texto original para restaurarlo después
+    const originalText = submitBtn.innerHTML;
+
     quoteForm.addEventListener("submit", async function (e) {
     e.preventDefault();
 
@@ -349,10 +349,19 @@
       return;
     }
 
+    // Bloquear botón y mostrar spinner
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = `
+      <svg class="animate-spin h-4 w-4 mr-2 text-gray-600 inline-block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+      </svg>
+      Enviando...
+    `;
+
     const formData = new FormData(this);
     let data = Object.fromEntries(formData);
 
-    // Garantizar que todos los campos existan aunque estén vacíos
     data = {
       serviceType: data.serviceType || "",
       name: data.name || "",
@@ -373,21 +382,24 @@
       if (!response.ok) {
         const error = await response.json();
         alert(`❌ Error: ${error.error || "No se pudo enviar la cotización"}`);
-        return;
-      }
-
-      const result = await response.json();
-      if (result.ok) {
-        alert(`✅ Gracias, ${data.name}.
-Recibimos tu solicitud de cotización para: ${data.serviceType}.
-Te contactaremos al correo: ${data.email}`);
-        this.reset();
       } else {
-        alert("⚠️ Ocurrió un problema en el servidor.");
+        const result = await response.json();
+        if (result.ok) {
+          alert(`✅ Gracias, ${data.name}.
+          Recibimos tu solicitud de cotización para: ${data.serviceType}.
+          Te contactaremos al correo: ${data.email}`);
+        this.reset();
+        } else {
+          alert("⚠️ Ocurrió un problema en el servidor.");
+        }
       }
     } catch (err) {
       console.error("Error:", err);
       alert("⚠️ No se pudo conectar con el servidor.");
+    } finally {
+      // Restaurar botón original
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = originalText;
     }
   });
   </script>
